@@ -83,7 +83,7 @@
                 <field id="date_from" translate="label comment" type="text" sortOrder="20"
                        showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Date From</label>
-                    <comment>Absolute YYYY-MM-DD or relative offset accepted by strtotime, e.g. <code>-90 days</code>.</comment>
+                    <comment><![CDATA[Absolute YYYY-MM-DD or relative offset accepted by strtotime, e.g. <code>-90 days</code>.]]></comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>
@@ -91,7 +91,7 @@
                 <field id="date_to" translate="label comment" type="text" sortOrder="30"
                        showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Date To</label>
-                    <comment>Absolute YYYY-MM-DD or relative offset, e.g. <code>now</code>.</comment>
+                    <comment><![CDATA[Absolute YYYY-MM-DD or relative offset, e.g. <code>now</code>.]]></comment>
                     <depends>
                         <field id="enabled">1</field>
                     </depends>
