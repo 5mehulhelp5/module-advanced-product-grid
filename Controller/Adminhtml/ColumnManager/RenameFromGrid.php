@@ -1,11 +1,4 @@
 <?php
-/**
- * Endpoint hit by the double-click-rename JS on grid column headers.
- *
- * Single attribute_code + custom_label POST → upsert in
- * panth_product_grid_column_config. Cheaper than going through the
- * full Column Manager InlineEdit controller for a single field.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\ColumnManager;

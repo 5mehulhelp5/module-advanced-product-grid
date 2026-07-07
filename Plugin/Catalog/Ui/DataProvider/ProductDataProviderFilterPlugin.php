@@ -1,23 +1,4 @@
 <?php
-/**
- * Rewrites the addFilter() call from the grid UI so every attribute
- * type filters correctly against its EAV storage shape.
- *
- *   - multiselect : DB stores `12,34,56` so an `eq` lookup never
- *                   matches a single option_id. Use `finset` instead.
- *   - boolean     : value comes through as a string "1"/"0" — fine
- *                   with `eq`, but normalize to int for predictable
- *                   plan caching.
- *   - text/textarea : leave Magento's default substring matcher in
- *                   place (it uses LIKE %value%).
- *   - select / date / price / weight : pass through (the standard
- *                   conditionType the UI sends already works).
- *
- * We sit BEFORE Magento's built-in addFilterStrategies dispatch so
- * named virtual columns (panth_pg_categories etc.) keep their custom
- * strategies. We only rewrite condition+value; the strategy registry
- * still owns the field, so a strategy match still takes precedence.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Plugin\Catalog\Ui\DataProvider;
@@ -29,7 +10,6 @@ use Magento\Framework\Api\Filter;
 
 class ProductDataProviderFilterPlugin
 {
-    /** @var array<string, string> attribute_code => frontend_input cache */
     private array $inputCache = [];
 
     public function __construct(
@@ -98,8 +78,7 @@ class ProductDataProviderFilterPlugin
             case 'datetime':
             case 'price':
             case 'weight':
-                // dateRange / textRange filters supply from/to as
-                // gteq/lteq — both already work on EAV columns.
+
                 break;
 
             default:

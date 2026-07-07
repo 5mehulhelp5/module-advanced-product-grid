@@ -1,7 +1,4 @@
 <?php
-/**
- * Active-record model for a single row in panth_product_grid_column_config.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\ColumnConfig;

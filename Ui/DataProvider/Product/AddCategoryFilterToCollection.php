@@ -1,13 +1,4 @@
 <?php
-/**
- * Adds a filter strategy for the category column. Two extra synthetic
- * values are recognised:
- *   - empty array / "_none_" → products with NO category assignment
- *   - normal IDs → standard join on catalog_category_product
- *
- * Done as a join rather than IN(...) on category_ids EAV varchar so
- * the filter performs on indexes.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\DataProvider\Product;
@@ -22,9 +13,6 @@ class AddCategoryFilterToCollection implements AddFilterToCollectionInterface
     public const ATTRIBUTE_CODE = 'panth_categories';
     public const NO_CATEGORY = '_none_';
 
-    /**
-     * @param DataCollection|Collection $collection
-     */
     public function addFilter(DataCollection $collection, $field, $condition = null): void
     {
         if (!$collection instanceof Collection) {

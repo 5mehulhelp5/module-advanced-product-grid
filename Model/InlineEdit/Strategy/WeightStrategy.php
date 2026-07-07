@@ -1,8 +1,4 @@
 <?php
-/**
- * Weight needs the type-transition helper so simple/virtual products
- * flip product_has_weight correctly when weight is set/cleared.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit\Strategy;

@@ -1,14 +1,4 @@
 <?php
-/**
- * Standalone install + heartbeat reporter for Panth_AdvancedProductGrid.
- *
- * Self-contained — no dependency on any sibling Panth_* class — so that
- * install detection works even when sibling modules are disabled or absent.
- *
- * Sends a single fire-and-forget POST per (module, version) the first time
- * setup:upgrade observes the new version. Failures are swallowed and logged;
- * they MUST NOT block setup:upgrade.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Service;
@@ -95,9 +85,6 @@ class InstallReporter
         }
     }
 
-    /**
-     * @param array<string, mixed> $payload
-     */
     private function post(string $url, array $payload): void
     {
         $body = json_encode($payload, JSON_UNESCAPED_SLASHES);

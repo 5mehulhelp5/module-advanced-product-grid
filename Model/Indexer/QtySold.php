@@ -1,17 +1,4 @@
 <?php
-/**
- * Aggregates ordered quantity per product into panth_product_grid_qty_sold.
- *
- * Three modes (Magento\Framework\Indexer\ActionInterface):
- *   - executeFull(): rebuild the whole table.
- *   - executeList(): rebuild rows for the supplied product IDs only.
- *   - executeRow(): single-product variant of executeList.
- *
- * Mview also calls execute() with the dirty product_ids from sales_order_item.
- *
- * The aggregation honors the configured date range, included statuses,
- * and the subtract-refunded toggle.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\Indexer;
@@ -41,9 +28,6 @@ class QtySold implements ActionInterface, MviewActionInterface
         $this->aggregate(null);
     }
 
-    /**
-     * @param int[] $ids
-     */
     public function executeList(array $ids): void
     {
         if ($ids === []) {
@@ -52,17 +36,11 @@ class QtySold implements ActionInterface, MviewActionInterface
         $this->aggregate(array_map('intval', $ids));
     }
 
-    /**
-     * @param int $id
-     */
     public function executeRow($id): void
     {
         $this->aggregate([(int)$id]);
     }
 
-    /**
-     * @param int[] $ids
-     */
     public function execute($ids): void
     {
         if (!is_array($ids) || $ids === []) {
@@ -71,9 +49,6 @@ class QtySold implements ActionInterface, MviewActionInterface
         $this->aggregate(array_map('intval', $ids));
     }
 
-    /**
-     * @param list<int>|null $productIds
-     */
     private function aggregate(?array $productIds): void
     {
         $conn = $this->resource->getConnection();

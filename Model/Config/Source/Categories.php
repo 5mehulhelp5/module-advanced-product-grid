@@ -1,11 +1,4 @@
 <?php
-/**
- * Cached tree-flattened category options source. Cached against the
- * config + category cache tag so saving any category busts the value.
- *
- * Returned shape is what the JS multi-select expects:
- *   [['value' => '1/2', 'label' => 'Root > Default Category']]
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\Config\Source;

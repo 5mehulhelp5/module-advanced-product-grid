@@ -1,14 +1,4 @@
 <?php
-/**
- * Syncs per-column visibility + sort positions into the admin user's
- * bookmark for product_listing so the Manage Columns toggles + sort_order
- * inputs actually affect the rendered grid.
- *
- * Magento's grid renders visibility from `data.columns.<code>.visible`
- * and column order from `data.positions[<code>]` — both stored as JSON
- * in `ui_bookmark.config`. A DB row in panth_product_grid_column_config
- * alone has no effect; we have to write through to the bookmark.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model;
@@ -26,10 +16,6 @@ class BookmarkVisibilityUpdater
     ) {
     }
 
-    /**
-     * @param array<string, bool> $visibility   code => visible
-     * @param array<string, int>  $positions    code => 0-based grid position
-     */
     public function apply(array $visibility, array $positions = []): void
     {
         if ($visibility === [] && $positions === []) {
@@ -65,16 +51,6 @@ class BookmarkVisibilityUpdater
         }
     }
 
-    /**
-     * Walk + mutate every `columns` and `positions` node in the bookmark
-     * JSON. If none exist, seed them under the canonical
-     * `views.current.data.{columns,positions}` path.
-     *
-     * @param array<string, mixed> $node
-     * @param array<string, bool> $visibility
-     * @param array<string, int> $positions
-     * @return array<string, mixed>
-     */
     private function applyToTree(array $node, array $visibility, array $positions): array
     {
         $touchedColumns = false;
@@ -104,11 +80,6 @@ class BookmarkVisibilityUpdater
         return $node;
     }
 
-    /**
-     * @param array<string, mixed> $node
-     * @param array<string, bool> $visibility
-     * @param array<string, int> $positions
-     */
     private function walk(array &$node, array $visibility, array $positions, bool &$touchedCols, bool &$touchedPos): void
     {
         foreach ($node as $key => &$value) {
@@ -128,23 +99,6 @@ class BookmarkVisibilityUpdater
         }
     }
 
-    /**
-     * Overlay user-supplied sort_order values on the existing positions
-     * map, then renumber everything ascending so the user's relative
-     * order is what the grid renders. Ties break alphabetically by code
-     * for deterministic output.
-     *
-     * Example:
-     *   existing = [ids:0, entity_id:1, name:5, sku:6, cost:30]
-     *   user     = [cost:1, sku:2]
-     *   merged   = [ids:0, entity_id:1, cost:1, name:5, sku:2]
-     *   sorted   = [ids:0, entity_id:1, cost:1, sku:2, name:5]
-     *   final    = [ids:0, entity_id:1, cost:2, sku:3, name:4]
-     *
-     * @param array<string, int|float> $existing
-     * @param array<string, int> $overrides
-     * @return array<string, int>
-     */
     private function rebuildPositions(array $existing, array $overrides): array
     {
         $merged = $existing;

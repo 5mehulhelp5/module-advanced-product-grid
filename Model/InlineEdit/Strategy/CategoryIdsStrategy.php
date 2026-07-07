@@ -1,19 +1,4 @@
 <?php
-/**
- * Category assignment via Magento's CategoryLinkManagementInterface — the
- * proper service-contract API for add/remove. Empty-array assignments
- * delete the catalog_category_product rows. Direct DB delete is used as
- * a fallback when the API short-circuits on empty input.
- *
- * Inputs accepted:
- *   - array of category ID strings/ints
- *   - CSV string ("3,5,8")
- *   - "__empty__" sentinel (admin cleared every checkbox)
- *   - [] / null
- *
- * Diagnostic logging writes to var/log/panth_category_inline.log so we
- * can verify what arrives at the strategy on each save.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit\Strategy;
@@ -82,9 +67,6 @@ class CategoryIdsStrategy implements StrategyInterface
         }
     }
 
-    /**
-     * @return list<int>
-     */
     private function normalizeIds(mixed $value): array
     {
         $ids = [];
@@ -129,7 +111,6 @@ class CategoryIdsStrategy implements StrategyInterface
                 'a'
             );
         } catch (\Throwable) {
-            // swallow log failures
         }
     }
 }

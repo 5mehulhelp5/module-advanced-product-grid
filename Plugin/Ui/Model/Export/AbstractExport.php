@@ -1,9 +1,4 @@
 <?php
-/**
- * Shared logic between the CSV and XML export plugins: resolve the
- * UiComponent for product_listing, sort visible columns, and produce
- * per-column label resolution for select/multiselect cells.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Plugin\Ui\Model\Export;
@@ -30,12 +25,6 @@ abstract class AbstractExport
     ) {
     }
 
-    /**
-     * Drop columns the admin flagged as `in_export = 0` in Column Manager.
-     *
-     * @param list<array<string, mixed>> $columns
-     * @return list<array<string, mixed>>
-     */
     protected function filterByExportFlag(array $columns): array
     {
         $overrides = $this->columnConfigRepository->getAll();
@@ -62,9 +51,6 @@ abstract class AbstractExport
         return ['name' => $name, 'stream' => $stream];
     }
 
-    /**
-     * @return array{component: UiComponentInterface, columns: list<array{name: string, label: string, type: string, options: array<int|string, string>}>}|null
-     */
     protected function describeListing(string $componentName): ?array
     {
         try {
@@ -88,9 +74,6 @@ abstract class AbstractExport
         $component->prepare();
     }
 
-    /**
-     * @return list<array{name: string, label: string, type: string, options: array<int|string, string>}>
-     */
     private function collectVisibleColumns(UiComponentInterface $component): array
     {
         $columns = [];
@@ -110,9 +93,6 @@ abstract class AbstractExport
         ));
     }
 
-    /**
-     * @param array<int, array<string, mixed>> $columns
-     */
     private function collectColumns(UiComponentInterface $component, array &$columns): void
     {
         foreach ($component->getChildComponents() as $child) {
@@ -136,10 +116,6 @@ abstract class AbstractExport
         }
     }
 
-    /**
-     * @param array<string, mixed> $row
-     * @param array<string, mixed> $column
-     */
     protected function renderCell(array $row, array $column): string
     {
         $name = $column['name'];

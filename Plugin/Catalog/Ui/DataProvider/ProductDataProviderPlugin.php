@@ -1,21 +1,4 @@
 <?php
-/**
- * Row enrichment for the extended product grid.
- *
- * Runs *after* Magento's data provider returns the page of items.
- * For each row we:
- *   - resolve category IDs → path strings
- *   - resolve availability tri-state from manage_stock + is_in_stock
- *   - attach low-stock flag against config threshold
- *   - attach qty_sold from the indexer table (single batched query)
- *   - attach tier-price metadata (count + display HTML)
- *   - attach the storefront product URL
- *
- * All the data added by this plugin is consumed by JS column components
- * — none of it lives in the database directly. The performance trick
- * is to do everything in one batched query keyed by the IDs already on
- * the page, never in a row-by-row loop.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Plugin\Catalog\Ui\DataProvider;
@@ -37,12 +20,6 @@ class ProductDataProviderPlugin
     private const CFG_QTY_INT = 'panth_product_grid/modification/show_qty_integer';
     private const CFG_LINKED_QTY = 'panth_product_grid/columns/linked_products_qty';
 
-    /**
-     * Common product attributes the grid columns need but Magento's
-     * standard ProductDataProvider doesn't auto-add to the SELECT.
-     * We force-add them so cells like Cost / Meta Description / URL Key
-     * carry real values instead of rendering blank.
-     */
     private const FORCE_SELECT_ATTRIBUTES = [
         'cost', 'special_price', 'special_from_date', 'special_to_date',
         'weight', 'meta_title', 'meta_description', 'meta_keyword',
@@ -67,16 +44,6 @@ class ProductDataProviderPlugin
     ) {
     }
 
-    /**
-     * Add commonly-needed attributes to the product collection before
-     * the data provider fetches it. Three-tier select:
-     *   1. Hardcoded common list (cost / meta_* / url_key …).
-     *   2. Every attribute the admin opted in to via Manage Columns.
-     *   3. Every column the admin currently has visible in their
-     *      product_listing bookmark — fetches what the grid actually
-     *      shows so user-selected EAV attributes load even when no
-     *      DB override row exists.
-     */
     public function beforeGetData(ProductDataProvider $subject): array
     {
         $codes = array_unique(array_merge(
@@ -94,22 +61,13 @@ class ProductDataProviderPlugin
                 try {
                     $collection->addAttributeToSelect($attr, 'left');
                 } catch (\Throwable) {
-                    // Skip unknown / uninstalled attributes silently.
                 }
             }
         } catch (\Throwable) {
-            // Collection not in a state we can mutate — fall through.
         }
         return [];
     }
 
-    /**
-     * Walk the user's product_listing bookmark and return every column
-     * code marked visible — so EAV attributes the admin enables in the
-     * standard Columns dropdown also get force-loaded into the SELECT.
-     *
-     * @return list<string>
-     */
     private function collectBookmarkVisibleColumns(): array
     {
         $out = [];
@@ -137,15 +95,10 @@ class ProductDataProviderPlugin
                 }
             }
         } catch (\Throwable) {
-            // ignore — bookmark table absent on fresh installs
         }
         return array_values(array_unique($out));
     }
 
-    /**
-     * @param array<string, mixed> $result
-     * @return array<string, mixed>
-     */
     public function afterGetData(ProductDataProvider $subject, $result): array
     {
         if (!is_array($result) || empty($result['items']) || !is_array($result['items'])) {
@@ -180,10 +133,7 @@ class ProductDataProviderPlugin
             $labels = isset($categoryMap[$id]['label']) && $categoryMap[$id]['label'] !== ''
                 ? array_filter(array_map('trim', explode(',', $categoryMap[$id]['label'])))
                 : [];
-            // Render the category list as a flex of colored chips so the
-            // cell shows them visually instead of a comma-jammed string.
-            // Inline styles are used so the markup survives Magento's
-            // standard text-cell template without needing a custom tmpl.
+
             if ($labels !== []) {
                 $chips = [];
                 foreach ($labels as $label) {
@@ -197,7 +147,7 @@ class ProductDataProviderPlugin
             } else {
                 $row['panth_categories_label'] = '';
             }
-            // Keep the raw text version too so search / export still work.
+
             $row['panth_categories_text'] = $categoryMap[$id]['label'] ?? '';
             $row['panth_qty_sold'] = $qtySoldMap[$id] ?? 0;
 
@@ -229,20 +179,10 @@ class ProductDataProviderPlugin
         return $result;
     }
 
-    /**
-     * Historical comma-value fix. The JS now uses our custom
-     * select-no-split component which handles single-select option
-     * values containing commas (e.g. `INDEX,FOLLOW`). Method retained
-     * as a no-op so legacy callers still find a stable signature.
-     */
     private function fixCommaValuesForSelectColumns(array &$row): void
     {
     }
 
-    /**
-     * @param list<int> $ids
-     * @return array<int, array{ids: list<int>, label: string}>
-     */
     private function loadCategoryPaths(array $ids): array
     {
         $conn = $this->resource->getConnection();
@@ -276,10 +216,6 @@ class ProductDataProviderPlugin
         return $out;
     }
 
-    /**
-     * @param list<int> $ids
-     * @return array<int, int>
-     */
     private function loadQtySold(array $ids): array
     {
         $conn = $this->resource->getConnection();
@@ -294,10 +230,6 @@ class ProductDataProviderPlugin
         return $out;
     }
 
-    /**
-     * @param list<int> $ids
-     * @return array<int, int>
-     */
     private function loadTierPriceCounts(array $ids): array
     {
         $conn = $this->resource->getConnection();
@@ -313,10 +245,6 @@ class ProductDataProviderPlugin
         return $out;
     }
 
-    /**
-     * @param list<int> $ids
-     * @return array<int, array<string, mixed>>
-     */
     private function loadStockData(array $ids): array
     {
         $conn = $this->resource->getConnection();
@@ -335,9 +263,6 @@ class ProductDataProviderPlugin
         return $out;
     }
 
-    /**
-     * @param array<string, mixed> $row
-     */
     private function buildStorefrontUrl(array $row): string
     {
         try {

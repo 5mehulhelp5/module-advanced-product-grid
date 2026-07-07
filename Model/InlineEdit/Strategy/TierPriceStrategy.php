@@ -1,9 +1,4 @@
 <?php
-/**
- * Saves tier prices straight onto the product. The JS modal sends a
- * list of rows shaped exactly the way Magento's product model expects:
- *   [{website_id, customer_group_id, qty, value, value_type, percentage_value}, ...]
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit\Strategy;

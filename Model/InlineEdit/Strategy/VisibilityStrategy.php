@@ -1,8 +1,4 @@
 <?php
-/**
- * Visibility-flag inline edit needs to mark URL rewrites for regen so
- * a hidden product no longer leaves an indexable URL behind.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit\Strategy;

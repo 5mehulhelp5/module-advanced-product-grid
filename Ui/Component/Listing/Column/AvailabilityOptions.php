@@ -1,9 +1,4 @@
 <?php
-/**
- * Three-state availability dropdown for the inline editor.
- * The third option ("manage stock disabled") only appears in the
- * filter/dropdown; in the data provider, this maps to manage_stock=0.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\Component\Listing\Column;

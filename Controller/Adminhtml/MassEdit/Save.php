@@ -1,18 +1,4 @@
 <?php
-/**
- * POST endpoint for "apply N attribute changes to M products".
- *
- * Reuses the same Processor + Strategy chain as the inline-edit
- * controller — the difference is that here every product in `selected[]`
- * gets the same `changes` map applied to it, vs inline-edit's per-row
- * changes.
- *
- * Accepts either explicit selected IDs OR the Magento "excluded" /
- * "select all" toggle from the mass action component. When the user
- * ticks "Select all 2,035", the JS passes `excluded[]` + `namespace`
- * and we resolve the actual ID list via the same collection the grid
- * uses.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\MassEdit;
@@ -91,9 +77,6 @@ class Save extends AbstractAction implements HttpPostActionInterface, CsrfAwareA
         ]);
     }
 
-    /**
-     * @return list<int>
-     */
     private function resolveSelectedIds(): array
     {
         $request = $this->getRequest();
@@ -105,8 +88,6 @@ class Save extends AbstractAction implements HttpPostActionInterface, CsrfAwareA
             return array_map('intval', explode(',', $explicit));
         }
 
-        // Fall back to Magento's MassAction Filter — handles "select all"
-        // including filter context and excluded[].
         $collection = $this->productCollectionFactory->create();
         $this->filter->getCollection($collection);
         $ids = [];

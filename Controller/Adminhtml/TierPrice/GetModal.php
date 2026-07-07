@@ -1,8 +1,4 @@
 <?php
-/**
- * Returns the tier price modal block HTML for a given product.
- * Always responds with JSON so the JS modal can swap the body cleanly.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\TierPrice;

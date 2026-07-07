@@ -1,7 +1,4 @@
 <?php
-/**
- * Copyright © Panth Infotech. All rights reserved.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Test\Unit\Observer;
@@ -78,9 +75,6 @@ class OrderSaveAfterTest extends TestCase
 
     public function testOpenTransactionDefersToResourceCommitCallbackNotAdapter(): void
     {
-        // Note: AdapterInterface deliberately has no addCommitCallback() — any
-        // attempt to register the callback on the adapter (the old bug) would
-        // fatal here exactly as it did in production.
         $this->connection->method('getTransactionLevel')->willReturn(1);
 
         $captured = null;
@@ -97,7 +91,7 @@ class OrderSaveAfterTest extends TestCase
         $this->makeObserver()->execute($this->makeEvent($this->makeOrder([5], $orderResource)));
 
         $this->assertNotNull($captured, 'callback must be registered on the order resource');
-        $captured(); // simulate the transaction committing
+        $captured();
     }
 
     public function testScheduledIndexerIsLeftToMview(): void

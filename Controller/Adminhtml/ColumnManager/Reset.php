@@ -1,9 +1,4 @@
 <?php
-/**
- * Wipes every column config override and deletes the current user's
- * product_listing bookmarks so the grid restores to vanilla Magento
- * defaults. Useful when toggle state gets confused by a partial save.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\ColumnManager;
@@ -45,10 +40,6 @@ class Reset extends AbstractAction implements HttpPostActionInterface, CsrfAware
         return $result->setData(['success' => true, 'message' => (string)__('All column overrides cleared.')]);
     }
 
-    /**
-     * Drop the current admin's product_listing bookmarks so visibility +
-     * sort + width all revert to vanilla XML defaults on next load.
-     */
     private function clearBookmarks(): void
     {
         $userId = (int)($this->authSession->getUser()?->getId() ?? 0);

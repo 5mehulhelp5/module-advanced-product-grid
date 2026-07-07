@@ -1,17 +1,4 @@
 <?php
-/**
- * JSON endpoint for the "Manage Columns" slide-in modal.
- *
- * Returns the full attribute catalogue (every product attribute + every
- * panth_* virtual column) with the per-attribute saved overrides merged
- * in. Visibility resolves in three stages:
- *   1. DB override (panth_product_grid_column_config)
- *   2. User bookmark (ui_bookmark current view)
- *   3. Magento standard defaults
- *
- * That way the modal toggles always reflect what's actually shown on the
- * grid right now — not a frozen "everything off" baseline.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\ColumnManager;
@@ -30,18 +17,12 @@ class ListColumns extends AbstractAction implements HttpGetActionInterface
 {
     public const ADMIN_RESOURCE = 'Panth_AdvancedProductGrid::column_manager';
 
-    /**
-     * Columns Magento's vanilla product_listing.xml shows by default.
-     * Used as the third-tier fallback when no DB override + no bookmark
-     * entry exists.
-     */
     private const DEFAULT_VISIBLE = [
         'entity_id', 'thumbnail', 'name', 'type', 'attribute_set_id', 'attribute_set',
         'sku', 'price', 'qty', 'salable_quantity', 'visibility', 'status', 'websites',
         'updated_at', 'action',
     ];
 
-    /** Virtual columns the module ships — always shown in the panel. */
     private const VIRTUAL_COLUMNS = [
         ['code' => 'panth_thumbnail',        'label' => 'Image',         'type' => 'text',        'group' => 'extras'],
         ['code' => 'panth_categories',       'label' => 'Categories',    'type' => 'multiselect', 'group' => 'extras'],
@@ -99,9 +80,6 @@ class ListColumns extends AbstractAction implements HttpGetActionInterface
         return $result->setData(['success' => true, 'columns' => $columns]);
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
     private function buildColumnList(): array
     {
         $overrides = $this->configRepository->getAll();
@@ -157,14 +135,6 @@ class ListColumns extends AbstractAction implements HttpGetActionInterface
         return $out;
     }
 
-    /**
-     * Three-stage visibility:
-     *   1. DB override wins.
-     *   2. Bookmark wins next.
-     *   3. Magento standard default wins last.
-     *
-     * @param array<string, mixed>|null $override
-     */
     private function buildRow(
         string $code,
         string $label,
@@ -200,12 +170,6 @@ class ListColumns extends AbstractAction implements HttpGetActionInterface
         ];
     }
 
-    /**
-     * Reads the current admin user's bookmark JSON for product_listing
-     * and returns per-column visibility flags.
-     *
-     * @return array<string, bool>
-     */
     private function loadBookmarkVisibility(): array
     {
         $conn = $this->resource->getConnection();
@@ -236,21 +200,11 @@ class ListColumns extends AbstractAction implements HttpGetActionInterface
             return [];
         }
 
-        // Bookmark JSON can live under different paths depending on
-        // Magento version — search the tree for any "columns" map with
-        // per-column "visible" flags.
         $out = [];
         $this->collectVisibilityFromTree($decoded, $out);
         return $out;
     }
 
-    /**
-     * Recursive walk: every time we see a "columns" associative array
-     * whose values are arrays with a "visible" key, harvest the flags.
-     *
-     * @param array<string, mixed> $node
-     * @param array<string, bool> $out
-     */
     private function collectVisibilityFromTree(array $node, array &$out): void
     {
         foreach ($node as $key => $value) {

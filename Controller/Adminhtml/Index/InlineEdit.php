@@ -1,16 +1,4 @@
 <?php
-/**
- * AJAX endpoint that the JS editor posts to.
- *
- * Payload shape:
- *   items[<productId>][<attributeCode>] = value
- *   store_id = <int>
- *
- * Returns:
- *   { success: bool, messages: [], errors: { <productId>: msg, ... }, saved: [<productId>] }
- *
- * Errors are per-product so a bad cell on one row doesn't block the rest.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\Index;
@@ -62,9 +50,6 @@ class InlineEdit extends AbstractAction implements HttpPostActionInterface, Csrf
             $messages[] = (string)__('Product #%1: %2', $productId, $err);
         }
         if ($successCount === 0 && $errorCount === 0) {
-            // Save reported success but nothing changed — usually
-            // means EAV silently rejected the write. Surface it
-            // instead of leaving the admin staring at a silent grid.
             $messages[] = (string)__('No changes were persisted. Check the attribute set assignment and try again.');
         }
 

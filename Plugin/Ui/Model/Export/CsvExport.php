@@ -1,9 +1,4 @@
 <?php
-/**
- * Around plugin on Magento's CSV export. Produces a visible-columns-only
- * export (respecting the user's grid layout) when the config flag is
- * set; falls through to the parent implementation otherwise.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Plugin\Ui\Model\Export;
@@ -12,9 +7,6 @@ use Magento\Ui\Model\Export\ConvertToCsv;
 
 class CsvExport extends AbstractExport
 {
-    /**
-     * @return array{type: string, value: string, rm: bool}
-     */
     public function aroundGetCsvFile(ConvertToCsv $subject, \Closure $proceed)
     {
         if (!$this->exportVisibleColumnsOnly()) {

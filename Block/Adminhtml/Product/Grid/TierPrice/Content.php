@@ -1,10 +1,4 @@
 <?php
-/**
- * Block backing the tier-price modal. Exposes:
- *   - the websites available for the current product
- *   - the customer groups
- *   - the existing tier-price rows in a JSON-friendly shape
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Block\Adminhtml\Product\Grid\TierPrice;
@@ -40,9 +34,6 @@ class Content extends Template
         return $product instanceof ProductInterface ? $product : null;
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
     public function getWebsiteOptions(): array
     {
         $options = [['value' => 0, 'label' => (string)__('All Websites')]];
@@ -52,9 +43,6 @@ class Content extends Template
         return $options;
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
     public function getCustomerGroupOptions(): array
     {
         $criteria = $this->searchCriteriaBuilder->create();
@@ -65,9 +53,6 @@ class Content extends Template
         return $options;
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
     public function getTierPriceRows(): array
     {
         $product = $this->getProduct();

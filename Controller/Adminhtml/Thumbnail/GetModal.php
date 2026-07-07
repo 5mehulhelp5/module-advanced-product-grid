@@ -1,9 +1,4 @@
 <?php
-/**
- * Returns the image gallery modal HTML for a product. Reuses Magento's
- * standard ProductGallery + ProductVideo admin blocks so admins get the
- * same UX they're already used to from the product edit page.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\Thumbnail;

@@ -1,7 +1,4 @@
 <?php
-/**
- * Backorders dropdown — matches Magento's CatalogInventory backorder constants.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\Component\Listing\Column;

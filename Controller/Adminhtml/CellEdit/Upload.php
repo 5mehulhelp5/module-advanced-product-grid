@@ -1,18 +1,4 @@
 <?php
-/**
- * Image upload endpoint for the popup image-cell editor.
- *
- * Wraps Magento's catalog product image uploader so the popup can
- * receive a `multipart/form-data` POST with a single `image` file,
- * push it through validation + media storage, and return the saved
- * relative path (e.g. `/w/b/wb02-green-0.jpg`) ready to be persisted
- * as the attribute value.
- *
- * Why a dedicated endpoint vs reusing catalog/product_gallery/upload?
- *   - That endpoint is tightly coupled to the product form's gallery
- *     UI and expects specific session state. This one is stateless
- *     and JSON-friendly for our popup flow.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\CellEdit;
@@ -62,9 +48,6 @@ class Upload extends AbstractAction implements HttpPostActionInterface, CsrfAwar
                 throw new \RuntimeException((string)__('No file was uploaded.'));
             }
 
-            // Move tmp → actual catalog/product folder so the attribute
-            // can point at a stable path. The product save path normally
-            // does this for the gallery; we replicate for direct attrs.
             $tmpFile = $this->mediaConfig->getTmpMediaPath($info['file']);
             $finalFile = $this->mediaConfig->getMediaPath(ltrim($info['file'], '/'));
             $mediaWrite = $this->filesystem->getDirectoryWrite(DirectoryList::MEDIA);

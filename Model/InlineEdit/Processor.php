@@ -1,12 +1,4 @@
 <?php
-/**
- * Coordinates a batch of inline edits: loads each product once, applies
- * each (attributeCode, value) via the strategy registry, validates,
- * saves and runs the optional URL-rewrite refresh.
- *
- * Returns a structured result so the controller doesn't need to know
- * about products at all.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit;
@@ -31,10 +23,6 @@ class Processor
     ) {
     }
 
-    /**
-     * @param array<int, array<string, mixed>> $items
-     * @return array{success: list<int>, errors: array<int, string>}
-     */
     public function process(array $items, int $storeId): array
     {
         $success = [];
@@ -47,9 +35,7 @@ class Processor
             }
             try {
                 $product = $this->loadProduct($productId, $storeId);
-                // Ensure every attribute being written lives in this
-                // product's set BEFORE the save runs, otherwise EAV
-                // drops the value silently. See AttributeSetAssigner.
+
                 $attributeSetId = (int)$product->getAttributeSetId();
                 foreach (array_keys($changes) as $code) {
                     if (is_string($code) && $code !== '' && !str_starts_with($code, 'panth_')) {
@@ -80,19 +66,6 @@ class Processor
         return ['success' => $success, 'errors' => $errors];
     }
 
-    /**
-     * Always load with editMode=true AND forceReload=true.
-     *
-     * Without forceReload, ProductRepository returns a cached product
-     * instance that may have been loaded earlier (e.g. by the grid's
-     * data provider) without every EAV attribute the user is now
-     * editing. setData() on a not-loaded attribute mutates the model
-     * in memory, but Magento's resource save() compares against the
-     * `_origData` snapshot — if the field never appeared there, the
-     * change is filtered out and the save is a silent no-op. Forcing
-     * a fresh, edit-mode load makes every assigned attribute part of
-     * `_origData`, so writes always persist.
-     */
     private function loadProduct(int $productId, int $storeId): ProductInterface
     {
         $product = $this->productRepository->getById($productId, true, $storeId, true);

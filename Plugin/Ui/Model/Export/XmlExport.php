@@ -1,7 +1,4 @@
 <?php
-/**
- * XML twin of CsvExport — same column resolution, Excel writer.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Plugin\Ui\Model\Export;
@@ -27,9 +24,6 @@ class XmlExport extends AbstractExport
         parent::__construct($componentFactory, $scopeConfig, $filesystem, $filter, $columnConfigRepository);
     }
 
-    /**
-     * @return array{type: string, value: string, rm: bool}
-     */
     public function aroundGetXmlFile(ConvertToXml $subject, \Closure $proceed)
     {
         if (!$this->exportVisibleColumnsOnly()) {

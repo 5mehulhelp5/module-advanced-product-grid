@@ -1,9 +1,4 @@
 <?php
-/**
- * Wraps Magento's listing price column to also expose the raw numeric
- * value via a sibling field so the inline editor doesn't have to parse
- * the formatted string back to a number on save.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\Component\Listing\Column;

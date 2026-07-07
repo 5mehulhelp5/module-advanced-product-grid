@@ -1,9 +1,4 @@
 <?php
-/**
- * Range filter strategy for the qty_sold column. Joins the indexer
- * table only when the filter is active so non-filtered pageloads
- * stay cheap.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\DataProvider\Product;
@@ -17,9 +12,6 @@ class AddQtySoldFilterToCollection implements AddFilterToCollectionInterface
 {
     public const TABLE = 'panth_product_grid_qty_sold';
 
-    /**
-     * @param DataCollection|Collection $collection
-     */
     public function addFilter(DataCollection $collection, $field, $condition = null): void
     {
         if (!$collection instanceof Collection) {

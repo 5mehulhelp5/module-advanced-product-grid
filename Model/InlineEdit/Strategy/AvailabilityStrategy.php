@@ -1,8 +1,4 @@
 <?php
-/**
- * Maps the three-state availability dropdown back to manage_stock +
- * is_in_stock + use_config_manage_stock combinations.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit\Strategy;

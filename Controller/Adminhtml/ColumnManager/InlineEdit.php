@@ -1,14 +1,4 @@
 <?php
-/**
- * Saves Column Manager inline edits — per-attribute toggles for
- * visible/editable/filterable/in_export + custom_label + sort_order +
- * marker_color + editor_type_override.
- *
- * For is_visible changes, also syncs the admin user's bookmark so the
- * grid actually shows/hides the column on next render (otherwise the DB
- * row alone has no effect because bookmark visibility is the source of
- * truth for the rendered grid).
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\ColumnManager;

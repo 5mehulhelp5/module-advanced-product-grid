@@ -1,12 +1,4 @@
 <?php
-/**
- * Renders the thumbnail column with a click-to-open-gallery affordance.
- *
- * The cell content is the resolved image URL; the JS column component
- * recognises a `panth_action` field and routes clicks into the
- * thumbnail modal controller. When a product has no image, we fall
- * back to the catalog placeholder so the cell still renders a tile.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\Component\Listing\Column;

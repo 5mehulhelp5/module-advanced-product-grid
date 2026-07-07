@@ -1,11 +1,4 @@
 <?php
-/**
- * Read/write API for per-attribute grid column overrides.
- *
- * Caches the loaded set per-request — admin grid renders touch this
- * dozens of times during a single Page render, so we avoid one query
- * per column.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model;
@@ -18,7 +11,6 @@ use Panth\AdvancedProductGrid\Model\ResourceModel\ColumnConfig\CollectionFactory
 
 class ColumnConfigRepository
 {
-    /** @var array<string, array<string, mixed>>|null */
     private ?array $cache = null;
 
     public function __construct(
@@ -29,9 +21,6 @@ class ColumnConfigRepository
     ) {
     }
 
-    /**
-     * @return array<string, array<string, mixed>>
-     */
     public function getAll(): array
     {
         if ($this->cache !== null) {
@@ -44,18 +33,12 @@ class ColumnConfigRepository
         return $this->cache = $out;
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
     public function getForAttribute(string $attributeCode): ?array
     {
         $all = $this->getAll();
         return $all[$attributeCode] ?? null;
     }
 
-    /**
-     * @param array<string, mixed> $payload
-     */
     public function save(string $attributeCode, array $payload): void
     {
         $entity = $this->loadByCode($attributeCode);

@@ -1,9 +1,4 @@
 <?php
-/**
- * Patches the Country of Manufacture sort so that products without a
- * store-scope value still sort against their default-scope value.
- * Otherwise sorting on country leaves a giant NULL block at the top.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Plugin\Catalog\Model\Product\Attribute\Source;
@@ -13,9 +8,6 @@ use Magento\Catalog\Model\ResourceModel\Product\Collection;
 
 class CountryofmanufactureSortingPlugin
 {
-    /**
-     * @return Collection
-     */
     public function aroundAddValueSortToCollection(
         Countryofmanufacture $subject,
         \Closure $proceed,

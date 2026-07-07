@@ -1,9 +1,4 @@
 <?php
-/**
- * GET endpoint that the Mass Edit modal calls to fetch the grouped
- * attribute catalogue. Returns a JSON payload the KO modal renders into
- * its accordion of editable attributes.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\MassEdit;

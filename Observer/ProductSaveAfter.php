@@ -1,8 +1,4 @@
 <?php
-/**
- * Seeds a zero qty_sold row for newly-created products so the data
- * provider doesn't have to handle the "no row" branch separately.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Observer;

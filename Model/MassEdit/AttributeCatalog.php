@@ -1,20 +1,4 @@
 <?php
-/**
- * Builds the catalogue of attributes the Mass Edit modal can present.
- *
- * Returns a structured list per attribute:
- *   {
- *     code, label, group, frontend_input,
- *     options:[{value,label}],
- *     allow_use_default: bool,
- *     editor_type: 'text'|'textarea'|'select'|'multiselect'|'date'|'price'|'boolean',
- *     placeholder?: string
- *   }
- *
- * Groups: "Pricing", "Inventory", "Visibility", "Content", "SEO", "Other"
- * — used by the modal to render attributes in friendly sections instead
- * of a single 80-item flat list.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\MassEdit;
@@ -73,9 +57,6 @@ class AttributeCatalog
     ) {
     }
 
-    /**
-     * @return array<string, list<array<string, mixed>>>  group => entries
-     */
     public function getGroupedAttributes(): array
     {
         $entries = [];
@@ -86,7 +67,7 @@ class AttributeCatalog
             }
             $entries[] = $entry;
         }
-        // Append virtual cells.
+
         $entries[] = $this->virtualEntry('panth_availability', 'Availability', 'select', self::GROUP_INVENTORY, [
             ['value' => '1', 'label' => __('In Stock')],
             ['value' => '0', 'label' => __('Out of Stock')],
@@ -108,13 +89,10 @@ class AttributeCatalog
         foreach ($entries as $entry) {
             $grouped[$entry['group']][] = $entry;
         }
-        // Drop empty groups.
+
         return array_filter($grouped, static fn ($v) => !empty($v));
     }
 
-    /**
-     * @return list<AttributeInterface>
-     */
     private function fetchAttributes(): array
     {
         $criteria = $this->searchCriteriaBuilder
@@ -129,9 +107,6 @@ class AttributeCatalog
         return array_values($items);
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
     private function describeAttribute(AttributeInterface $attribute): ?array
     {
         $code = (string)$attribute->getAttributeCode();
@@ -166,10 +141,6 @@ class AttributeCatalog
         ];
     }
 
-    /**
-     * @param list<array<string, mixed>> $options
-     * @return array<string, mixed>
-     */
     private function virtualEntry(string $code, string $label, string $editor, string $group, array $options, string $placeholder = ''): array
     {
         return [

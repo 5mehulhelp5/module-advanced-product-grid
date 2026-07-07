@@ -1,14 +1,4 @@
 <?php
-/**
- * Replacement for Magento\Ui\Component\Listing\Columns that auto-adds
- * every is_used_in_grid attribute as an editable column, applies a
- * bookmark-driven config overlay so per-user view choices survive
- * across page loads, and skips columns we don't want.
- *
- * This class is wired in by attribute injection on `product_columns`
- * (see UiConfigPatch) rather than by changing product_listing.xml,
- * so other extensions that also augment that XML don't conflict.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\Component\Listing;
@@ -21,7 +11,6 @@ use Panth\AdvancedProductGrid\Model\ColumnConfigRepository;
 
 class Columns extends MagentoColumns
 {
-    /** @var array<string, array<string, mixed>>|null */
     private ?array $bookmarkConfig = null;
 
     public function __construct(
@@ -36,14 +25,12 @@ class Columns extends MagentoColumns
         parent::__construct($context, $components, $data);
     }
 
-    /** @var list<string> names of columns this class added — we must prepare() them. */
     private array $addedColumnCodes = [];
 
     public function prepare(): void
     {
         $sortOrder = 200;
-        // Pass 1: every attribute flagged is_used_in_grid (standard
-        // Magento auto-add path).
+
         foreach ($this->attributeRepository->getEditableAttributes() as $attribute) {
             $code = (string)$attribute->getAttributeCode();
             if ($this->hasChild($code)) {
@@ -53,18 +40,9 @@ class Columns extends MagentoColumns
             $this->addComponent($code, $column);
             $this->addedColumnCodes[] = $code;
         }
-        // Pass 2: any attribute the admin has explicitly enabled via the
-        // Manage Columns panel — even when its EAV flag is_used_in_grid=0.
-        // Without this, toggling visibility for an attribute like
-        // `material` does nothing because the column never existed.
+
         $this->addUserEnabledColumns($sortOrder);
 
-        // Pass 3: any attribute the admin marked visible in the standard
-        // Magento Columns dropdown (bookmark only — no panth column_config
-        // row). Without this, brand-new EAV attributes the user just made
-        // visible would render as data-less cells with no filter / options
-        // because no column descriptor exists. Walking the bookmark covers
-        // every store and every newly-added EAV attribute generically.
         $this->addBookmarkEnabledColumns($sortOrder);
 
         $this->applyColumnConfigOverrides();
@@ -72,18 +50,6 @@ class Columns extends MagentoColumns
         $this->normalizePriceEditors();
         $this->annotateColumns();
 
-        // Render::prepareComponent walks children depth-first BEFORE
-        // preparing the parent — so the columns we just appended here
-        // never had prepare() called on them by the controller. That
-        // matters because Column::prepare() is what fires the
-        // `processor->notify('column')` event that the Filters
-        // container listens to in order to spawn a filter component
-        // for each filterable column. Without that, filtering by
-        // any auto-discovered EAV attribute silently fails (request
-        // sends filter params; server creates no filter component;
-        // data-provider->addFilter is never called; row count never
-        // drops). Prepare them explicitly before our own parent
-        // prepare so the cascade works.
         foreach ($this->getChildComponents() as $code => $child) {
             if (in_array((string)$code, $this->addedColumnCodes, true)) {
                 $child->prepare();
@@ -93,14 +59,6 @@ class Columns extends MagentoColumns
         parent::prepare();
     }
 
-    /**
-     * Magento's core product_listing.xml declares price/cost/special_price
-     * columns with `editor.editorType="price"` which renders the inline
-     * input prefixed with the store currency symbol. Admins editing in
-     * the grid expect a plain numeric input — we leave the cell DISPLAY
-     * formatting intact (bodyTmpl="ui/grid/cells/price") and only swap
-     * the editor element to plain text.
-     */
     private function normalizePriceEditors(): void
     {
         foreach ($this->getChildComponents() as $component) {
@@ -116,15 +74,6 @@ class Columns extends MagentoColumns
         }
     }
 
-    /**
-     * Walk the current user's product_listing bookmark and add a real
-     * column for every visible entry that maps to an EAV attribute but
-     * has no corresponding child component yet. This is what lets a
-     * brand-new attribute (is_used_in_grid=0, no panth column_config
-     * row) work end-to-end — values render, options resolve, filter
-     * appears in the toolbar — purely from the admin toggling
-     * visibility in the standard Columns dropdown.
-     */
     private function addBookmarkEnabledColumns(int &$sortOrder): void
     {
         foreach ($this->bookmarkVisibleAttributeCodes() as $code) {
@@ -141,13 +90,6 @@ class Columns extends MagentoColumns
         }
     }
 
-    /**
-     * Pull every column code marked visible:true in the user's current
-     * product_listing bookmark. We walk the JSON tree to handle nested
-     * `views.<name>.data.columns.<code>` layouts.
-     *
-     * @return list<string>
-     */
     private function bookmarkVisibleAttributeCodes(): array
     {
         $out = [];
@@ -175,17 +117,10 @@ class Columns extends MagentoColumns
                 }
             }
         } catch (\Throwable) {
-            // bookmark table absent on fresh install — no-op
         }
         return array_keys($out);
     }
 
-    /**
-     * Look at every panth_product_grid_column_config row with is_visible=1
-     * or is_editable=1, and pull the matching attribute into the grid if
-     * it isn't already a column. Lets the admin opt in to ANY product
-     * attribute via the Column Manager panel.
-     */
     private function addUserEnabledColumns(int &$sortOrder): void
     {
         $configs = $this->columnConfigRepository->getAll();
@@ -197,7 +132,7 @@ class Columns extends MagentoColumns
             if ($this->hasChild($code)) {
                 continue;
             }
-            // Skip virtual panth_* columns: they're handled elsewhere.
+
             if (str_starts_with($code, 'panth_')) {
                 continue;
             }
@@ -215,11 +150,6 @@ class Columns extends MagentoColumns
         }
     }
 
-    /**
-     * Decorate every child column with a `panthGridMeta` block the smart
-     * Columns panel JS reads to render type badges, group buckets, sort
-     * order inputs, and the custom-label inline editor.
-     */
     private function annotateColumns(): void
     {
         $overrides = $this->columnConfigRepository->getAll();
@@ -252,12 +182,6 @@ class Columns extends MagentoColumns
         }
     }
 
-    /**
-     * Map a column config block to a human-friendly type label used by
-     * the panel's badges (text / select / date / price …).
-     *
-     * @param array<string, mixed> $cfg
-     */
     private function resolveType(array $cfg): string
     {
         $editor = (string)($cfg['editor']['editorType'] ?? '');
@@ -268,13 +192,6 @@ class Columns extends MagentoColumns
         return $dataType;
     }
 
-    /**
-     * Pick a filter type for a column based on its data type. Used when
-     * the admin toggles Filter ON on a column that had no filter declared
-     * in XML — we still want a usable filter to appear in the toolbar.
-     *
-     * @param array<string, mixed> $cfg
-     */
     private function pickFilterTypeFor(array $cfg): string
     {
         $dataType = (string)($cfg['dataType'] ?? 'text');
@@ -286,17 +203,8 @@ class Columns extends MagentoColumns
         };
     }
 
-    /**
-     * Pick an editor type for a column based on its code + data type.
-     * Returns the literal 'popup' for cell types that should open a
-     * modal instead of an inline input (multiselect, tier_price, image,
-     * textarea content fields).
-     *
-     * @param array<string, mixed> $cfg
-     */
     private function pickEditorTypeFor(string $code, array $cfg): string
     {
-        // Popup-only fields — too rich for inline.
         $popupFields = [
             'tier_price', 'panth_tier_price_label', 'panth_categories',
             'category_ids', 'description', 'short_description',
@@ -309,7 +217,7 @@ class Columns extends MagentoColumns
         $dataType = (string)($cfg['dataType'] ?? 'text');
         return match ($dataType) {
             'date'                => 'date',
-            // No `price` editor in Magento — fall back to plain text.
+
             'price', 'weight'     => 'text',
             'select', 'boolean'   => 'select',
             'multiselect'         => 'popup',
@@ -319,9 +227,6 @@ class Columns extends MagentoColumns
         };
     }
 
-    /**
-     * Bucket each column into one of five tabs the panel renders.
-     */
     private function resolveGroup(string $code, string $type): string
     {
         if (str_starts_with($code, 'panth_')) {
@@ -342,11 +247,6 @@ class Columns extends MagentoColumns
         return 'attributes';
     }
 
-    /**
-     * Layer DB-persisted Column Manager overrides on top of every column
-     * so admin choices (custom label, visible, editable, filterable,
-     * sort order, marker) survive every page load.
-     */
     private function applyColumnConfigOverrides(): void
     {
         $configs = $this->columnConfigRepository->getAll();
@@ -381,11 +281,6 @@ class Columns extends MagentoColumns
                 if ((bool)$cfg['is_editable']) {
                     $editorType = $this->pickEditorTypeFor($component->getName(), $data);
                     if ($editorType === 'popup') {
-                        // Non-trivial cell types (textarea, multiselect,
-                        // tier_price, image) get a click-to-open modal
-                        // editor handled by JS — leave the column's
-                        // standard editor unset so Magento doesn't try
-                        // to render an inline form, and flag the cell.
                         $data['panthPopupEditor'] = [
                             'type' => $this->resolveType($data),
                             'options' => $data['options'] ?? [],
@@ -399,10 +294,7 @@ class Columns extends MagentoColumns
                         if (!empty($cfg['is_required'])) {
                             $data['editor']['validation']['required-entry'] = true;
                         }
-                        // addField (camelCase) is required for Magento's
-                        // inline editor to render an input in the bulk
-                        // edit form — without it the editor config is
-                        // silently dropped.
+
                         $data['addField'] = true;
                     }
                 } else {
@@ -462,12 +354,6 @@ class Columns extends MagentoColumns
         }
     }
 
-    /**
-     * Pull the current user's bookmark for product_listing and translate
-     * its panthGridColumn entries into a per-column override map.
-     *
-     * @return array<string, array<string, mixed>>
-     */
     private function loadBookmarkOverrides(): array
     {
         if ($this->bookmarkConfig !== null) {

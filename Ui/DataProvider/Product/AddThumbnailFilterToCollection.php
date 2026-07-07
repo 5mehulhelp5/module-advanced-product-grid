@@ -1,9 +1,4 @@
 <?php
-/**
- * "Has image / no image" filter strategy. Compares the product
- * thumbnail attribute value against 'no_selection' (Magento's
- * sentinel for "no image").
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\DataProvider\Product;
@@ -18,9 +13,6 @@ class AddThumbnailFilterToCollection implements AddFilterToCollectionInterface
     public const ADDED = '1';
     public const NOT_ADDED = '0';
 
-    /**
-     * @param DataCollection|Collection $collection
-     */
     public function addFilter(DataCollection $collection, $field, $condition = null): void
     {
         if (!$collection instanceof Collection) {

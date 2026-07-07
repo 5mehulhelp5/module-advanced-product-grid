@@ -1,11 +1,4 @@
 <?php
-/**
- * Bulk operations for Column Manager: enable/disable visible, enable/disable
- * editable, enable/disable filterable, enable/disable in_export.
- *
- * Accepts `selected[]` of attribute codes + an `op` string identifying
- * the bulk operation.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\ColumnManager;

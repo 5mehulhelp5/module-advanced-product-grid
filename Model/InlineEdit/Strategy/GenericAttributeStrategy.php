@@ -1,8 +1,4 @@
 <?php
-/**
- * Default strategy — just setData(). Used for all attributes that
- * don't need any special routing.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit\Strategy;
@@ -17,9 +13,7 @@ class GenericAttributeStrategy implements StrategyInterface
             $product->setData($attributeCode, null);
             return;
         }
-        // Sentinel sent by the JS popup when the admin clears every
-        // checkbox of a multiselect / radio — we explicitly write null
-        // so the EAV value row is removed instead of leaving stale data.
+
         if ($value === '__empty__' || $value === []) {
             $product->setData($attributeCode, null);
             return;

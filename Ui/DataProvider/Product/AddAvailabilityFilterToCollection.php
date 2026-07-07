@@ -1,10 +1,4 @@
 <?php
-/**
- * Availability filter strategy that respects Manage Stock:
- *   - In Stock      → manage_stock=1 AND is_in_stock=1
- *   - Out of Stock  → manage_stock=1 AND is_in_stock=0
- *   - Manage Off    → manage_stock=0 (the third UI option)
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\DataProvider\Product;
@@ -17,9 +11,6 @@ use Panth\AdvancedProductGrid\Ui\Component\Listing\Column\AvailabilityOptions;
 
 class AddAvailabilityFilterToCollection implements AddFilterToCollectionInterface
 {
-    /**
-     * @param DataCollection|Collection $collection
-     */
     public function addFilter(DataCollection $collection, $field, $condition = null): void
     {
         if (!$collection instanceof Collection) {

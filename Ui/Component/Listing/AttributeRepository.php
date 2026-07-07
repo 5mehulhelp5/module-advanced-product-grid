@@ -1,13 +1,4 @@
 <?php
-/**
- * Looks up every product attribute flagged is_used_in_grid and filters
- * the set down to those we can actually render and edit inline.
- *
- * The blocklist exists because some Magento system attributes have
- * is_used_in_grid=1 but either aren't useful in a grid context
- * (msrp, options_container) or have a backend/source model that would
- * blow up if asked to render an inline editor.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Ui\Component\Listing;
@@ -36,7 +27,6 @@ class AttributeRepository
         'minimal_price', 'tax_class_id',
     ];
 
-    /** @var list<AttributeInterface>|null */
     private ?array $cached = null;
 
     public function __construct(
@@ -45,9 +35,6 @@ class AttributeRepository
     ) {
     }
 
-    /**
-     * @return list<AttributeInterface>
-     */
     public function getEditableAttributes(): array
     {
         if ($this->cached !== null) {
@@ -75,11 +62,6 @@ class AttributeRepository
         return $this->cached = $out;
     }
 
-    /**
-     * Look up any product attribute by code (regardless of is_used_in_grid).
-     * Used to inflate columns the admin opts into via Manage Columns even
-     * when the EAV flag is off.
-     */
     public function findByCode(string $code): ?AttributeInterface
     {
         if (in_array($code, self::SKIP_ATTRIBUTES, true)) {

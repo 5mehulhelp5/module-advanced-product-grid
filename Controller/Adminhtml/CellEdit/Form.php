@@ -1,14 +1,4 @@
 <?php
-/**
- * GET endpoint that returns the current value + option list for a single
- * (productId, attributeCode) cell, so the popup-cell editor can render
- * itself with up-to-date data.
- *
- * Used by: textarea / multiselect / tier_price / categories / image
- * cells in the grid. Each click-to-open triggers a fresh GET so the
- * modal always reflects the latest stored value (rather than stale
- * rendering data).
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Controller\Adminhtml\CellEdit;
@@ -105,7 +95,6 @@ class Form extends AbstractAction implements HttpGetActionInterface
                     }
                 }
             } catch (\Throwable) {
-                // Attribute lookup failed — fall through to text editor.
             }
         }
 
@@ -128,9 +117,6 @@ class Form extends AbstractAction implements HttpGetActionInterface
         ]);
     }
 
-    /**
-     * @return list<array{value:int, label:string}>
-     */
     private function collectWebsiteOptions(): array
     {
         $out = [['value' => 0, 'label' => (string)__('All Websites')]];
@@ -139,17 +125,10 @@ class Form extends AbstractAction implements HttpGetActionInterface
                 $out[] = ['value' => (int)$website->getId(), 'label' => (string)$website->getName()];
             }
         } catch (\Throwable) {
-            // Fall through with just the default option.
         }
         return $out;
     }
 
-    /**
-     * Flattened category tree with full breadcrumb labels so admins
-     * can locate categories by typing any segment in the popup filter.
-     *
-     * @return list<array{value:int, label:string}>
-     */
     private function collectCategoryOptions(): array
     {
         try {
@@ -185,13 +164,8 @@ class Form extends AbstractAction implements HttpGetActionInterface
         }
     }
 
-    /**
-     * @return list<array{value:int, label:string}>
-     */
     private function collectCustomerGroupOptions(): array
     {
-        // 32000 is Magento's reserved id for "All Groups" / "Not Logged In" alias
-        // used in tier-price storage when targeting every group.
         $out = [['value' => 32000, 'label' => (string)__('All Groups')]];
         try {
             $criteria = $this->searchCriteriaBuilder->create();
@@ -199,7 +173,6 @@ class Form extends AbstractAction implements HttpGetActionInterface
                 $out[] = ['value' => (int)$group->getId(), 'label' => (string)$group->getCode()];
             }
         } catch (\Throwable) {
-            // Fall through with just All Groups.
         }
         return $out;
     }

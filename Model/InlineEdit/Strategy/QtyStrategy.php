@@ -1,10 +1,4 @@
 <?php
-/**
- * Setting qty inline means updating the stock item, not the product
- * EAV table. When configured to auto-flip stock, qty=0 also flips
- * is_in_stock to false (and the reverse for qty>0). This mirrors what
- * Magento's standard "Source Selection" backoffice flow does.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\InlineEdit\Strategy;

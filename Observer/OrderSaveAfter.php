@@ -1,12 +1,4 @@
 <?php
-/**
- * Marks the qty-sold indexer dirty for every product on a freshly-saved
- * order. The actual reindex runs either in-process (sync indexer) or
- * via mview cron (schedule indexer), whichever the admin configured.
- *
- * We schedule via addCommitCallback so the indexer doesn't see the
- * order until the surrounding transaction has actually committed.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Observer;
@@ -49,9 +41,7 @@ class OrderSaveAfter implements ObserverInterface
                 $indexer->reindexList($ids);
             }
         };
-        // The DB adapter has no addCommitCallback(); commit callbacks live on
-        // the resource model (AbstractDb). Defer until the wrapping order
-        // transaction commits, or run immediately when there is none.
+
         if ($order instanceof \Magento\Framework\Model\AbstractModel
             && $this->resource->getConnection('sales')->getTransactionLevel() > 0
         ) {

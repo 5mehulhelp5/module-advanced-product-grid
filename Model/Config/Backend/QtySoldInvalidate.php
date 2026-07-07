@@ -1,9 +1,4 @@
 <?php
-/**
- * System Config backend model — when qty-sold-affecting settings change
- * (statuses, include-refunded), mark the panth_product_grid_qty_sold
- * indexer as invalid so the next reindex picks the new rules up.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Model\Config\Backend;

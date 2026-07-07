@@ -1,13 +1,4 @@
 <?php
-/**
- * Forces qty-sold MView subscriptions onto the sales DB connection.
- *
- * Magento's default Subscription only knows about the default connection;
- * when sales tables live on a split connection, triggers must be created
- * there or sales_order_item INSERTs/UPDATEs won't enqueue the indexer.
- *
- * No-op when the view doesn't belong to this module.
- */
 declare(strict_types=1);
 
 namespace Panth\AdvancedProductGrid\Plugin\Mview;
@@ -40,7 +31,6 @@ class SalesConnectionPlugin
                 $subject->setData('connection', $salesConn);
             }
         } catch (\Throwable) {
-            // sales is shared with default — nothing to switch.
         }
         return null;
     }
